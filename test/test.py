@@ -2,8 +2,8 @@ from groundingdino.util.inference import load_model, load_image, predict, annota
 import cv2
  
 model = load_model("groundingdino/config/GroundingDINO_SwinT_OGC.py", "weights/groundingdino_swint_ogc.pth")
-IMAGE_PATH = "/home/zrz/Desktop/LSTE/GroundingDINO/test.jpg"
-TEXT_PROMPT = "black car"
+IMAGE_PATH = "/home/zrz/Desktop/LSTE/GroundingDINO/test/test.jpg"
+TEXT_PROMPT = "building"
 BOX_TRESHOLD = 0.35
 TEXT_TRESHOLD = 0.25
  
