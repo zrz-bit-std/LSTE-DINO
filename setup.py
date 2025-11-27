@@ -27,18 +27,35 @@ import subprocess
 import subprocess
 import sys
 
-def install_torch():
-    try:
-        import torch
-    except ImportError:
-        subprocess.check_call([sys.executable, "-m", "pip", "install", "torch"])
-
-# Call the function to ensure torch is installed
-install_torch()
-
-import torch
+# 尝试导入 torch，如果失败则使用占位符
+try:
+    import torch
+    TORCH_AVAILABLE = True
+except ImportError:
+    print("警告: torch 未安装，请先运行: pip install torch torchvision")
+    print("将以 CPU-only 模式继续安装...")
+    TORCH_AVAILABLE = False
+    # 创建一个模拟的 torch 模块用于构建
+    class MockTorch:
+        __version__ = "1.10.0"
+        class cuda:
+            @staticmethod
+            def is_available():
+                return False
+        class utils:
+            class cpp_extension:
+                CUDA_HOME = None
+                CppExtension = None
+                CUDAExtension = None
+                BuildExtension = object
+    torch = MockTorch()
 from setuptools import find_packages, setup
-from torch.utils.cpp_extension import CUDA_HOME, CppExtension, CUDAExtension
+if TORCH_AVAILABLE:
+    from torch.utils.cpp_extension import CUDA_HOME, CppExtension, CUDAExtension
+else:
+    CUDA_HOME = None
+    CppExtension = None
+    CUDAExtension = None
 
 # groundingdino version info
 version = "0.1.0"
@@ -66,6 +83,10 @@ torch_ver = [int(x) for x in torch.__version__.split(".")[:2]]
 
 
 def get_extensions():
+    if not TORCH_AVAILABLE:
+        print("跳过 CUDA 扩展编译（torch 不可用）")
+        return None
+    
     this_dir = os.path.dirname(os.path.abspath(__file__))
     extensions_dir = os.path.join(this_dir, "groundingdino", "models", "GroundingDINO", "csrc")
 
@@ -216,5 +237,5 @@ if __name__ == "__main__":
             )
         ),
         ext_modules=get_extensions(),
-        cmdclass={"build_ext": torch.utils.cpp_extension.BuildExtension},
+        cmdclass={"build_ext": torch.utils.cpp_extension.BuildExtension} if TORCH_AVAILABLE else {},
     )

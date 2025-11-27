@@ -144,3 +144,10 @@ grounding/version.py
 
 vis/
 tmp/
+
+# Model weights and pretrained models
+weights/
+bert-base-uncased/
+*.pth
+*.ckpt
+*.pt
